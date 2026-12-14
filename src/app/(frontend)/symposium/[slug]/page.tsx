@@ -28,6 +28,8 @@ import {
 } from '@/utilities/activityCache'
 import { formatDateTime } from '@/utilities/formatDateTime'
 import { generateMeta } from '@/utilities/generateMeta'
+import { JsonLd } from '@/components/JsonLd'
+import { breadcrumbNode, eventNode, graph } from '@/utilities/structuredData'
 
 export const revalidate = 3600
 
@@ -241,6 +243,23 @@ export default async function SymposiumDetailPage({ params: paramsPromise }: Arg
 
   return (
     <main className="page-shell pb-12 md:pb-16">
+      <JsonLd
+        data={graph(
+          eventNode({
+            title: entry.title,
+            description: entry.description,
+            date: entry.date,
+            location: entry.location,
+            recordingUrl: entry.recordingUrl,
+            image: entry.heroImage || entry.meta?.image,
+            path: url,
+          }),
+          breadcrumbNode([
+            { name: 'Symposium', path: '/symposium' },
+            { name: entry.title, path: url },
+          ]),
+        )}
+      />
       <MathJaxTypeset />
 
       <PayloadRedirects disableNotFound url={url} />
@@ -333,6 +352,7 @@ export default async function SymposiumDetailPage({ params: paramsPromise }: Arg
             {heroImage && (
               <div className="mb-12 overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 shadow-xl dark:border-gray-700 dark:bg-gray-800/50">
                 <Media
+                  alt={entry.title}
                   resource={heroImage}
                   pictureClassName="block w-full"
                   imgClassName="h-auto w-full bg-muted object-cover"

@@ -16,6 +16,9 @@ import {
   getCachedPublicPersonBySlug,
 } from '@/utilities/getPeople'
 import { parseResearchTags, toTagSlug } from '@/utilities/researchTags'
+import { JsonLd } from '@/components/JsonLd'
+import { absoluteURL } from '@/utilities/siteConfig'
+import { breadcrumbNode, graph, personNode } from '@/utilities/structuredData'
 
 export const revalidate = 3600
 
@@ -41,6 +44,19 @@ export default async function PersonPage({ params }: Args) {
 
   return (
     <main className="pb-20 pt-12">
+      <JsonLd
+        data={graph(
+          {
+            '@type': 'ProfilePage',
+            url: absoluteURL(`/people/${slug}`),
+            mainEntity: personNode(person, { full: true }),
+          },
+          breadcrumbNode([
+            { name: 'People', path: '/people' },
+            { name: person.name, path: `/people/${slug}` },
+          ]),
+        )}
+      />
       <section className="container">
         <div className="mx-auto max-w-4xl">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
@@ -201,17 +217,22 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { slug } = await params
   const person = await getCachedPublicPersonBySlug(slug)()
 
+  const topics = parseResearchTags(person?.research)
+  const fallbackDescription = person
+    ? `${person.name} is a member of NABI, the computational neuroscience and NeuroAI study group at Seoul National University.${topics.length > 0 ? ` Research interests: ${topics.join(', ')}.` : ''}`
+    : 'NABI member profile'
+
   return generateMeta({
-    description:
-      parseResearchTags(person?.research).join(', ') || person?.bio || 'NABI member profile',
+    // A bio reads better in search results than a list of topics.
+    description: person?.bio?.trim() || fallbackDescription,
     doc: person
       ? {
-          description: person.bio,
           slug: ['people', slug],
           title: person.name,
         }
       : null,
     path: `/people/${slug}`,
-    title: person ? person.name : 'Person',
+    title: person ? `${person.name} – NABI Member` : 'Person',
+    type: 'profile',
   })
 }

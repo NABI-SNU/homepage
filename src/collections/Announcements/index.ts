@@ -31,6 +31,8 @@ import {
   revalidateAnnouncements,
   revalidateAnnouncementsDelete,
 } from './hooks/revalidateAnnouncements'
+import { trimSlug } from '@/hooks/trimSlug'
+import { indexNowAfterChange } from '@/hooks/indexNow'
 
 const announcementsEditor = lexicalEditor({
   features: ({ rootFeatures }) => {
@@ -144,7 +146,8 @@ export const Announcements: CollectionConfig<'announcements'> = {
     slugField(),
   ],
   hooks: {
-    afterChange: [revalidateAnnouncements],
+    beforeValidate: [trimSlug],
+    afterChange: [revalidateAnnouncements, indexNowAfterChange('/announcements')],
     afterDelete: [revalidateAnnouncementsDelete],
   },
   versions: {

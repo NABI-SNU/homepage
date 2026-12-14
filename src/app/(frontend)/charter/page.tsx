@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { generateMeta } from '@/utilities/generateMeta'
 
 import React from 'react'
 
@@ -70,8 +71,11 @@ export default function CharterPage() {
   )
 }
 
-export const metadata: Metadata = {
-  title: 'Basic Charter of Operation',
-  description:
-    'The NABI Basic Charter of Operation (기본 운영 헌장): equity, independence, interdisciplinarity, and continuity.',
+export async function generateMetadata(): Promise<Metadata> {
+  return generateMeta({
+    path: '/charter',
+    title: 'Basic Charter of Operation',
+    description:
+      'The NABI Basic Charter of Operation (기본 운영 헌장): the equity, independence, interdisciplinarity and continuity principles of the NeuroAI study group.',
+  })
 }

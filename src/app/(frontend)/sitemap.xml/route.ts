@@ -1,9 +1,9 @@
 import { getServerSideSitemapIndex } from 'next-sitemap'
 
-import { getServerSideURL } from '@/utilities/getURL'
+import { getSiteURL } from '@/utilities/siteConfig'
 
 export async function GET() {
-  const siteURL = getServerSideURL().replace(/\/$/, '')
+  const siteURL = getSiteURL()
 
   return getServerSideSitemapIndex([`${siteURL}/site-sitemap.xml`, `${siteURL}/posts-sitemap.xml`])
 }

@@ -63,8 +63,8 @@ export default async function Page({ params: paramsPromise }: Args) {
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { pageNumber } = await paramsPromise
   return generateMeta({
-    description: `Deep dives, meeting summaries, and notes from NABI. Page ${pageNumber}.`,
+    description: `Deep dives, paper discussions and meeting summaries on computational neuroscience and NeuroAI from NABI, page ${pageNumber}.`,
     path: `/posts/page/${pageNumber}`,
-    title: `Posts - Page ${pageNumber || ''}`,
+    title: `Posts – Computational Neuroscience & NeuroAI, Page ${pageNumber || ''}`,
   })
 }

@@ -17,6 +17,7 @@ export const revalidateAnnouncements: CollectionAfterChangeHook<Announcement> = 
       if (revalidatedCollectionCaches) return
 
       safeRevalidate(payload, 'announcements list', () => revalidatePath('/announcements'))
+      safeRevalidate(payload, 'join page', () => revalidatePath('/join'))
       safeRevalidate(payload, 'announcements list cache', () =>
         revalidateTag('announcements_list', { expire: 0 }),
       )
@@ -65,6 +66,7 @@ export const revalidateAnnouncementsDelete: CollectionAfterDeleteHook<Announceme
 }) => {
   if (!isRevalidateDisabled(context)) {
     safeRevalidate(payload, 'announcements list', () => revalidatePath('/announcements'))
+    safeRevalidate(payload, 'join page', () => revalidatePath('/join'))
     safeRevalidate(payload, 'announcements list cache', () =>
       revalidateTag('announcements_list', { expire: 0 }),
     )

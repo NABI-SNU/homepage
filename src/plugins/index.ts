@@ -14,7 +14,7 @@ import { hideFromNonAdmins } from '@/access/hideFromNonAdmins'
 import { createS3CollectionConfig, normalizePathSegment } from '@/utilities/uploadStorage'
 
 import { Post } from '@/payload-types'
-import { getServerSideURL } from '@/utilities/getURL'
+import { getSiteURL, SITE } from '@/utilities/siteConfig'
 
 // Normalize S3-related environment variables to ensure we never pass empty strings.
 const s3Bucket = process.env.S3_BUCKET || undefined
@@ -22,13 +22,13 @@ const s3AccessKeyId = process.env.S3_ACCESS_KEY_ID || undefined
 const s3SecretAccessKey = process.env.S3_SECRET_ACCESS_KEY || undefined
 
 const generateTitle: GenerateTitle<Post> = ({ doc }) => {
-  return doc?.title ? `${doc.title} | Payload Website Template` : 'Payload Website Template'
+  return doc?.title ? `${doc.title} | ${SITE.name}` : `${SITE.name} | ${SITE.tagline}`
 }
 
 const generateURL: GenerateURL<Post> = ({ doc }) => {
-  const url = getServerSideURL()
+  const url = getSiteURL()
 
-  return doc?.slug ? `${url}/${doc.slug}` : url
+  return doc?.slug ? `${url}/posts/${doc.slug.trim()}` : url
 }
 
 const parsePublicHTTPURL = (value: string | null | undefined): URL | undefined => {

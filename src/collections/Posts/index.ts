@@ -31,6 +31,8 @@ import {
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
 import { slugField } from 'payload'
+import { trimSlug } from '@/hooks/trimSlug'
+import { indexNowAfterChange } from '@/hooks/indexNow'
 
 export const Posts: CollectionConfig<'posts'> = {
   slug: 'posts',
@@ -224,9 +226,9 @@ export const Posts: CollectionConfig<'posts'> = {
     slugField(),
   ],
   hooks: {
-    afterChange: [revalidatePost],
+    afterChange: [revalidatePost, indexNowAfterChange('/posts')],
     afterDelete: [revalidateDelete],
-    beforeValidate: [ensurePostAuthors],
+    beforeValidate: [trimSlug, ensurePostAuthors],
   },
   versions: {
     drafts: {

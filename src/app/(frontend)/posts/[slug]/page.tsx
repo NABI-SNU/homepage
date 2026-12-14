@@ -15,6 +15,8 @@ import { SocialShare } from '@/components/SocialShare'
 import { getDraftAccessContext } from '@/utilities/getDraftAccessContext'
 import { getCachedPostSlugs, getCachedPublishedPostBySlug } from '@/utilities/getPosts'
 import { EditOwnPostButton } from './EditOwnPostButton'
+import { JsonLd } from '@/components/JsonLd'
+import { articleNode, breadcrumbNode, graph } from '@/utilities/structuredData'
 
 export const revalidate = 3600
 const postDetailDepth = 2 as const
@@ -48,6 +50,27 @@ export default async function Post({ params: paramsPromise }: Args) {
 
   return (
     <article className="pb-20 pt-6 md:pt-10">
+      <JsonLd
+        data={graph(
+          articleNode({
+            type: 'BlogPosting',
+            title: post.title,
+            description: post.meta?.description || post.excerpt,
+            datePublished: post.publishedAt || post.createdAt,
+            dateModified: post.updatedAt,
+            image: post.heroImage || post.meta?.image,
+            authors: post.authors as never,
+            keywords: (post.tags || []).flatMap((tag) =>
+              typeof tag === 'object' && tag?.title ? [tag.title] : [],
+            ),
+            path: url,
+          }),
+          breadcrumbNode([
+            { name: 'Posts', path: '/posts' },
+            { name: post.title, path: url },
+          ]),
+        )}
+      />
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
 
@@ -192,6 +215,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   return generateMeta({
     doc: post,
     path: `/posts/${decodedSlug}`,
+    type: 'article',
   })
 }
 

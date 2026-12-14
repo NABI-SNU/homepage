@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { generateMeta } from '@/utilities/generateMeta'
 
 import Link from 'next/link'
 
@@ -95,8 +96,11 @@ export default async function ResearchListPage() {
   )
 }
 
-export const metadata: Metadata = {
-  title: 'Research',
-  description:
-    'Research notes from NABI, the Natural and Artificial Brain Intelligence study group.',
+export async function generateMetadata(): Promise<Metadata> {
+  return generateMeta({
+    path: '/labs',
+    title: 'Research Notebooks – Computational Neuroscience & NeuroAI',
+    description:
+      'Research notebooks and notes from NABI members: computational neuroscience and NeuroAI analyses with code, figures and discussion.',
+  })
 }

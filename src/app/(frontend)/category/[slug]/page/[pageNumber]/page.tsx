@@ -79,8 +79,8 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const title = category?.title || slug
 
   return generateMeta({
-    description: `Posts filed under ${title}, page ${pageNumber}.`,
+    description: `NABI posts filed under ${title}, page ${pageNumber}: computational neuroscience and NeuroAI deep dives and meeting summaries.`,
     path: `/category/${slug}/page/${pageNumber}`,
-    title: `Category: ${title} - Page ${pageNumber}`,
+    title: `${title} – NeuroAI Posts, Page ${pageNumber}`,
   })
 }

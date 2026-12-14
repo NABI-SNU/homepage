@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { generateMeta } from '@/utilities/generateMeta'
 
 import React from 'react'
 
@@ -31,7 +32,11 @@ export default async function SymposiumPage() {
   )
 }
 
-export const metadata: Metadata = {
-  title: 'Symposium',
-  description: 'NABI symposium posters, sessions, and highlights.',
+export async function generateMetadata(): Promise<Metadata> {
+  return generateMeta({
+    path: '/symposium',
+    title: 'Symposium – Computational Neuroscience & NeuroAI at SNU',
+    description:
+      'The NABI symposium at Seoul National University: posters, talks and highlights in computational neuroscience and NeuroAI.',
+  })
 }

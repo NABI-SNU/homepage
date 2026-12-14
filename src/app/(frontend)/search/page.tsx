@@ -40,6 +40,7 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
 
 export async function generateMetadata(): Promise<Metadata> {
   return generateMeta({
+    description: 'Search posts, news, research notes and wiki pages from NABI.',
     path: '/search',
     robots: {
       follow: true,

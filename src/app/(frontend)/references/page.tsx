@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { generateMeta } from '@/utilities/generateMeta'
 
 import { ReferenceSearch } from '@/components/references/ReferenceSearch'
 import { getCachedAllReferences } from '@/utilities/references'
@@ -29,8 +30,11 @@ export default async function ReferencesPage() {
   )
 }
 
-export const metadata: Metadata = {
-  title: 'Papers',
-  description:
-    'Archive of papers referenced in NABI posts, news, research notes, and announcements.',
+export async function generateMetadata(): Promise<Metadata> {
+  return generateMeta({
+    path: '/references',
+    title: 'NeuroAI Paper Archive – Computational Neuroscience Bibliography',
+    description:
+      'Bibliography of computational neuroscience and NeuroAI papers discussed by NABI, each linked to the post, news issue or research note that covers it.',
+  })
 }

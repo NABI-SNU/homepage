@@ -10,12 +10,14 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 
 import { Footer } from '@/Footer/Component'
 import { Header } from '@/Header/Component'
+import { JsonLd } from '@/components/JsonLd'
 import { Providers } from '@/providers'
+import { graph, organizationNode, websiteNode } from '@/utilities/structuredData'
 import { InitTheme } from '@/providers/Theme/InitTheme'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 import './globals.css'
-import { getServerSideURL } from '@/utilities/getURL'
+import { getSiteURL, SITE } from '@/utilities/siteConfig'
 
 const inter = Inter({
   display: 'swap',
@@ -72,6 +74,8 @@ gtag('config', '${googleAnalyticsID}');`}
       </head>
       <body>
         <Providers>
+          {/* The group and its website, referenced by @id from every page's structured data. */}
+          <JsonLd data={graph(organizationNode(), websiteNode())} />
           <Header />
           {children}
           <Footer />
@@ -83,10 +87,34 @@ gtag('config', '${googleAnalyticsID}');`}
   )
 }
 
+const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim()
+const bingSiteVerification = process.env.BING_SITE_VERIFICATION?.trim()
+const naverSiteVerification = process.env.NAVER_SITE_VERIFICATION?.trim()
+
 export const metadata: Metadata = {
-  metadataBase: new URL(getServerSideURL()),
+  metadataBase: new URL(getSiteURL()),
+  applicationName: SITE.name,
+  title: {
+    default: `${SITE.shortName} | ${SITE.tagline}`,
+    template: `%s | ${SITE.name}`,
+  },
+  description: SITE.description,
+  keywords: [...SITE.topics, 'Seoul National University', 'SNU College of Medicine'],
   openGraph: mergeOpenGraph(),
   twitter: {
     card: 'summary_large_image',
+  },
+  // Search engine ownership checks (Google Search Console, Bing Webmaster Tools, Naver Search
+  // Advisor). Set the token from each tool's "HTML tag" method as an environment variable.
+  verification: {
+    ...(googleSiteVerification ? { google: googleSiteVerification } : {}),
+    ...(bingSiteVerification || naverSiteVerification
+      ? {
+          other: {
+            ...(bingSiteVerification ? { 'msvalidate.01': bingSiteVerification } : {}),
+            ...(naverSiteVerification ? { 'naver-site-verification': naverSiteVerification } : {}),
+          },
+        }
+      : {}),
   },
 }

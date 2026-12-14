@@ -18,6 +18,8 @@ import {
   normalizeWikiDoc,
   type WikiSummary,
 } from '@/utilities/wiki'
+import { JsonLd } from '@/components/JsonLd'
+import { articleNode, breadcrumbNode, graph } from '@/utilities/structuredData'
 
 type Args = {
   params: Promise<{
@@ -123,6 +125,21 @@ export default async function WikiDetailPage({ params }: Args) {
 
   return (
     <article className="page-shell">
+      <JsonLd
+        data={graph(
+          articleNode({
+            title: entry.title,
+            description: entry.summary,
+            datePublished: entry.createdAt,
+            dateModified: entry.updatedAt,
+            path: `/wiki/${slug}`,
+          }),
+          breadcrumbNode([
+            { name: 'Wiki', path: '/wiki' },
+            { name: entry.title, path: `/wiki/${slug}` },
+          ]),
+        )}
+      />
       {draft && <LivePreviewListener />}
       <header className="container max-w-5xl">
         <p className="page-eyebrow">Wiki</p>
@@ -171,6 +188,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
         }
       : null,
     path: `/wiki/${slug}`,
+    type: 'article',
     title: entry?.title || 'Wiki',
   })
 }

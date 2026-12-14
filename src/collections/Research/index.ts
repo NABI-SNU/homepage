@@ -21,6 +21,8 @@ import { referenceFields } from '../../fields/referenceFields'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { slugField } from 'payload'
 import { revalidateResearch, revalidateResearchDelete } from './hooks/revalidateResearch'
+import { trimSlug } from '@/hooks/trimSlug'
+import { indexNowAfterChange } from '@/hooks/indexNow'
 
 export const Research: CollectionConfig<'research'> = {
   slug: 'research',
@@ -116,7 +118,8 @@ export const Research: CollectionConfig<'research'> = {
     slugField(),
   ],
   hooks: {
-    afterChange: [revalidateResearch],
+    beforeValidate: [trimSlug],
+    afterChange: [revalidateResearch, indexNowAfterChange('/labs')],
     afterDelete: [revalidateResearchDelete],
   },
   versions: {

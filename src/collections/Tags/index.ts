@@ -5,6 +5,7 @@ import { adminOnly } from '../../access/adminOnly'
 import { hideFromNonAdmins } from '../../access/hideFromNonAdmins'
 import { slugField } from 'payload'
 import { revalidateTags, revalidateTagsDelete } from './hooks/revalidateTags'
+import { trimSlug } from '@/hooks/trimSlug'
 
 export const Tags: CollectionConfig<'tags'> = {
   slug: 'tags',
@@ -29,6 +30,7 @@ export const Tags: CollectionConfig<'tags'> = {
     }),
   ],
   hooks: {
+    beforeValidate: [trimSlug],
     afterChange: [revalidateTags],
     afterDelete: [revalidateTagsDelete],
   },

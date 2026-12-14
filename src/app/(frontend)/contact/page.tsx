@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { generateMeta } from '@/utilities/generateMeta'
 
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import type { ContactPage as ContactPageGlobal } from '@/payload-types'
@@ -85,7 +86,11 @@ export default async function ContactPage() {
   )
 }
 
-export const metadata: Metadata = {
-  title: 'Contact',
-  description: 'Get in touch with the NABI Labs or send us your inquiries.',
+export async function generateMetadata(): Promise<Metadata> {
+  return generateMeta({
+    path: '/contact',
+    title: 'Contact NABI – NeuroAI Study Group at SNU',
+    description:
+      'Contact NABI, the computational neuroscience and NeuroAI study group at Seoul National University College of Medicine, about joining, collaborations or talks.',
+  })
 }

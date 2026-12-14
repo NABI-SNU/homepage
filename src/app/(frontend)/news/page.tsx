@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { generateMeta } from '@/utilities/generateMeta'
 
 import { NewsArchive } from '@/components/NewsArchive'
 import { getCachedNewsArchiveDataset } from '@/utilities/getNews'
@@ -12,8 +13,11 @@ export default async function NewsPage() {
   return <NewsArchive activeYear={archive.years[0] ?? null} archive={archive} />
 }
 
-export const metadata: Metadata = {
-  title: 'News',
-  description:
-    'Monthly highlights featuring curated research papers and resources in computational neuroscience and AI.',
+export async function generateMetadata(): Promise<Metadata> {
+  return generateMeta({
+    path: '/news',
+    title: 'NeuroAI News – Monthly Paper Highlights',
+    description:
+      'Monthly highlights of computational neuroscience and NeuroAI research: curated papers and resources selected by NABI at Seoul National University.',
+  })
 }
