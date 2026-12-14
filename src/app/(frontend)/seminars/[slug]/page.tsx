@@ -9,6 +9,8 @@ import {
   getCachedActivitySlugsByType,
 } from '@/utilities/activityCache'
 import { generateMeta } from '@/utilities/generateMeta'
+import { JsonLd } from '@/components/JsonLd'
+import { breadcrumbNode, eventNode, graph } from '@/utilities/structuredData'
 
 export const revalidate = 3600
 
@@ -37,7 +39,28 @@ export default async function SeminarDetailPage({ params: paramsPromise }: Args)
     return <PayloadRedirects url={url} />
   }
 
-  return <ProgramActivityDetail entry={entry} url={url} />
+  return (
+    <>
+      <JsonLd
+        data={graph(
+          eventNode({
+            date: entry.date,
+            description: entry.description,
+            image: entry.heroImage || entry.meta?.image,
+            location: entry.location,
+            path: url,
+            recordingUrl: entry.recordingUrl,
+            title: entry.title,
+          }),
+          breadcrumbNode([
+            { name: 'Seminars', path: '/seminars' },
+            { name: entry.title, path: url },
+          ]),
+        )}
+      />
+      <ProgramActivityDetail entry={entry} url={url} />
+    </>
+  )
 }
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {

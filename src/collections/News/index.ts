@@ -21,6 +21,8 @@ import { referenceFields } from '../../fields/referenceFields'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { slugField } from 'payload'
 import { revalidateNews, revalidateNewsDelete } from './hooks/revalidateNews'
+import { trimSlug } from '@/hooks/trimSlug'
+import { indexNowAfterChange } from '@/hooks/indexNow'
 
 export const News: CollectionConfig<'news'> = {
   slug: 'news',
@@ -95,7 +97,8 @@ export const News: CollectionConfig<'news'> = {
     slugField(),
   ],
   hooks: {
-    afterChange: [revalidateNews],
+    beforeValidate: [trimSlug],
+    afterChange: [revalidateNews, indexNowAfterChange('/news')],
     afterDelete: [revalidateNewsDelete],
   },
   versions: {

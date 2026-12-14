@@ -4,6 +4,7 @@ import { anyone } from '../access/anyone'
 import { adminOnly } from '../access/adminOnly'
 import { hideFromNonAdmins } from '../access/hideFromNonAdmins'
 import { slugField } from 'payload'
+import { trimSlug } from '@/hooks/trimSlug'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
@@ -27,4 +28,7 @@ export const Categories: CollectionConfig = {
       position: undefined,
     }),
   ],
+  hooks: {
+    beforeValidate: [trimSlug],
+  },
 }

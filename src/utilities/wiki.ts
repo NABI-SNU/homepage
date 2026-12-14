@@ -21,6 +21,7 @@ export type WikiLookupDoc = {
 
 export type WikiSummary = {
   aliases?: string[] | null
+  createdAt?: string
   id: WikiID
   outgoingLinks?: Array<WikiID | { id: WikiID }> | null
   slug: string
@@ -81,6 +82,7 @@ export const normalizeWikiDoc = (doc: Partial<WikiSummary>): WikiSummary | null 
 
   return {
     aliases: doc.aliases || [],
+    ...(doc.createdAt ? { createdAt: doc.createdAt } : {}),
     id: doc.id,
     outgoingLinks: doc.outgoingLinks || [],
     slug: doc.slug,
@@ -175,6 +177,7 @@ const findPublishedWikiBySlug = async (
     select: {
       aliases: true,
       content: true,
+      createdAt: true,
       id: true,
       outgoingLinks: true,
       slug: true,

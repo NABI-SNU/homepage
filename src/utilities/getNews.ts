@@ -40,7 +40,16 @@ type NewsPreviewSource = {
 
 type PublishedNewsDetail = Pick<
   News,
-  'content' | 'date' | 'description' | 'id' | 'image' | 'references' | 'slug' | 'title'
+  | 'content'
+  | 'createdAt'
+  | 'date'
+  | 'description'
+  | 'id'
+  | 'image'
+  | 'references'
+  | 'slug'
+  | 'title'
+  | 'updatedAt'
 >
 
 type NewsArchiveItem = CardDocData & {
@@ -69,6 +78,8 @@ const newsDetailSelect = {
   date: true,
   content: true,
   references: true,
+  createdAt: true,
+  updatedAt: true,
 } as const
 const normalizeNewsSlug = (slug: string): string => slug.trim()
 

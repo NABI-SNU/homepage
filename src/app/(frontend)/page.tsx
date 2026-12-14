@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { generateMeta } from '@/utilities/generateMeta'
+import { SITE } from '@/utilities/siteConfig'
 
 import Link from 'next/link'
 import Image from 'next/image'
@@ -7,6 +9,8 @@ import { ChevronRight, ExternalLink } from 'lucide-react'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import type { HomePage as HomePageGlobal } from '@/payload-types'
 import heroImage from '@/assets/images/hero-image.png'
+import { JsonLd } from '@/components/JsonLd'
+import { faqNode, graph } from '@/utilities/structuredData'
 
 const isExternalHref = (href?: string | null) =>
   typeof href === 'string' && (href.startsWith('http://') || href.startsWith('https://'))
@@ -21,6 +25,7 @@ export default async function HomePage() {
 
   return (
     <main className="page-shell-wide">
+      <JsonLd data={faqNode(homePage.faqs || []) ? graph(faqNode(homePage.faqs || [])) : null} />
       <section className="page-header container">
         <div className="mx-auto max-w-4xl text-center">
           <p className="page-eyebrow text-foreground/90">{homePage.heroTagline}</p>
@@ -126,14 +131,24 @@ export default async function HomePage() {
               </Link>
             )}
           </div>
+          <Link
+            className="mt-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline"
+            href="/join"
+          >
+            Who can join and how membership works
+            <ChevronRight className="h-4 w-4" />
+          </Link>
         </div>
       </section>
     </main>
   )
 }
 
-export const metadata: Metadata = {
-  title: 'NABI | Computational Neuroscience & NeuroAI Study Group at SNU',
-  description:
-    'Official website of NABI Labs at Seoul National University exploring the intersection of neuroscience and artificial intelligence.',
+export async function generateMetadata(): Promise<Metadata> {
+  return generateMeta({
+    absoluteTitle: true,
+    path: '/',
+    title: 'NABI | Computational Neuroscience & NeuroAI Study Group at SNU',
+    description: SITE.description,
+  })
 }

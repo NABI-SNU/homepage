@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { generateMeta } from '@/utilities/generateMeta'
 
 import { PeopleDirectory } from '@/components/people/PeopleDirectory.client'
 import { Suspense } from 'react'
@@ -30,7 +31,11 @@ function PeopleDirectoryFallback() {
   )
 }
 
-export const metadata: Metadata = {
-  title: 'People',
-  description: 'Meet the members and collaborators of the NABI Labs.',
+export async function generateMetadata(): Promise<Metadata> {
+  return generateMeta({
+    path: '/people',
+    title: 'Members – Computational Neuroscience & NeuroAI at SNU',
+    description:
+      'Meet the members of NABI, the computational neuroscience and NeuroAI study group at Seoul National University: research interests, roles and profiles.',
+  })
 }

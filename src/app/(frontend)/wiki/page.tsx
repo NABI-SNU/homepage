@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { generateMeta } from '@/utilities/generateMeta'
 
 import { WikiSelfServiceActions } from '@/components/wiki/WikiSelfServiceActions.client'
 import { WikiIndex } from '@/components/wiki/WikiIndex.client'
@@ -31,7 +32,11 @@ export default async function WikiIndexPage() {
   )
 }
 
-export const metadata: Metadata = {
-  title: 'Wiki',
-  description: 'Explore interconnected wiki pages with backlinks and graph navigation.',
+export async function generateMetadata(): Promise<Metadata> {
+  return generateMeta({
+    path: '/wiki',
+    title: 'NeuroAI Wiki – Computational Neuroscience Concepts',
+    description:
+      'A linked wiki of computational neuroscience and NeuroAI concepts written by NABI members, with backlinks and a graph view.',
+  })
 }

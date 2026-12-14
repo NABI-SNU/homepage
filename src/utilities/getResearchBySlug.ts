@@ -22,7 +22,16 @@ type PublishedResearchSummary = Pick<
 
 type PublishedResearchDetail = Pick<
   Research,
-  'content' | 'date' | 'description' | 'id' | 'image' | 'notebook' | 'slug' | 'title'
+  | 'content'
+  | 'createdAt'
+  | 'date'
+  | 'description'
+  | 'id'
+  | 'image'
+  | 'notebook'
+  | 'slug'
+  | 'title'
+  | 'updatedAt'
 >
 
 const publishedResearchWhere = {
@@ -48,6 +57,8 @@ const researchDetailSelect = {
   image: true,
   notebook: true,
   content: true,
+  createdAt: true,
+  updatedAt: true,
 } as const
 const researchSlugSelect = {
   slug: true,

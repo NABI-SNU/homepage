@@ -13,6 +13,7 @@ type PublishedAnnouncementListItem = Pick<
 type PublishedAnnouncementDetail = Pick<
   Announcement,
   | 'content'
+  | 'createdAt'
   | 'description'
   | 'id'
   | 'image'
@@ -21,6 +22,7 @@ type PublishedAnnouncementDetail = Pick<
   | 'references'
   | 'slug'
   | 'title'
+  | 'updatedAt'
 >
 
 const publishedAnnouncementsWhere = {
@@ -47,6 +49,8 @@ const announcementDetailSelect = {
   content: true,
   references: true,
   meta: true,
+  createdAt: true,
+  updatedAt: true,
 } as const
 const announcementSlugSelect = {
   slug: true,

@@ -36,8 +36,9 @@ export default async function Page() {
 
 export async function generateMetadata(): Promise<Metadata> {
   return generateMeta({
-    description: 'Deep dives, meeting summaries, and notes from NABI.',
+    description:
+      'Deep dives, paper discussions and monthly meeting summaries on computational neuroscience and NeuroAI from NABI at Seoul National University.',
     path: '/posts',
-    title: 'Posts',
+    title: 'Posts – Computational Neuroscience & NeuroAI',
   })
 }

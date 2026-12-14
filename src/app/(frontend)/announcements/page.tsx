@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { generateMeta } from '@/utilities/generateMeta'
 
 import React from 'react'
 
@@ -49,7 +50,11 @@ export default async function AnnouncementsPage() {
   )
 }
 
-export const metadata: Metadata = {
-  title: 'Announcements',
-  description: 'Standalone updates, notices, and schedule changes from NABI.',
+export async function generateMetadata(): Promise<Metadata> {
+  return generateMeta({
+    path: '/announcements',
+    title: 'Announcements – Recruitment & Updates',
+    description:
+      'Recruitment calls, schedule changes and notices from NABI, the computational neuroscience and NeuroAI study group at Seoul National University.',
+  })
 }

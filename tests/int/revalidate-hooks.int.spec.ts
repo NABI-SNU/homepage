@@ -27,35 +27,35 @@ const revalidationWiring = [
   {
     filePath: 'src/collections/Posts/index.ts',
     patterns: [
-      /afterChange:\s*\[\s*revalidatePost\s*\]/,
+      /afterChange:\s*\[[^\]]*\brevalidatePost\b[^\]]*\]/,
       /afterDelete:\s*\[\s*revalidateDelete\s*\]/,
     ],
   },
   {
     filePath: 'src/collections/News/index.ts',
     patterns: [
-      /afterChange:\s*\[\s*revalidateNews\s*\]/,
+      /afterChange:\s*\[[^\]]*\brevalidateNews\b[^\]]*\]/,
       /afterDelete:\s*\[\s*revalidateNewsDelete\s*\]/,
     ],
   },
   {
     filePath: 'src/collections/Announcements/index.ts',
     patterns: [
-      /afterChange:\s*\[\s*revalidateAnnouncements\s*\]/,
+      /afterChange:\s*\[[^\]]*\brevalidateAnnouncements\b[^\]]*\]/,
       /afterDelete:\s*\[\s*revalidateAnnouncementsDelete\s*\]/,
     ],
   },
   {
     filePath: 'src/collections/Research/index.ts',
     patterns: [
-      /afterChange:\s*\[\s*revalidateResearch\s*\]/,
+      /afterChange:\s*\[[^\]]*\brevalidateResearch\b[^\]]*\]/,
       /afterDelete:\s*\[\s*revalidateResearchDelete\s*\]/,
     ],
   },
   {
     filePath: 'src/collections/Wiki/index.ts',
     patterns: [
-      /afterChange:\s*\[\s*revalidateWiki\s*\]/,
+      /afterChange:\s*\[[^\]]*\brevalidateWiki\b[^\]]*\]/,
       /afterDelete:\s*\[\s*revalidateWikiDelete\s*\]/,
     ],
   },

@@ -4,18 +4,17 @@ import type { Config, Media } from '../payload-types'
 
 import { mergeOpenGraph } from './mergeOpenGraph'
 import { getServerSideURL } from './getURL'
-
-const SITE_TITLE = 'NABI Labs'
+import { SITE } from './siteConfig'
 
 const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
   const serverUrl = getServerSideURL()
 
-  let url = serverUrl + '/preview.webp'
+  let url = serverUrl + SITE.ogImagePath
 
   if (image && typeof image === 'object' && 'url' in image) {
-    const ogUrl = image.sizes?.og?.url
+    const ogUrl = image.sizes?.og?.url || image.url
 
-    url = ogUrl ? serverUrl + ogUrl : serverUrl + image.url
+    if (ogUrl) url = /^https?:\/\//i.test(ogUrl) ? ogUrl : serverUrl + ogUrl
   }
 
   return url
@@ -36,7 +35,8 @@ const getPathFromDoc = (doc?: MetaDoc | null): string | undefined => {
   const slug = doc?.slug
 
   if (Array.isArray(slug)) {
-    return slug.length > 0 ? `/${slug.join('/')}` : undefined
+    const segments = slug.map((segment) => segment.trim()).filter(Boolean)
+    return segments.length > 0 ? `/${segments.join('/')}` : undefined
   }
 
   if (typeof slug === 'string' && slug.trim()) {
@@ -47,27 +47,41 @@ const getPathFromDoc = (doc?: MetaDoc | null): string | undefined => {
 }
 
 const normalizeTitle = (value?: string | null) => {
-  if (!value) return SITE_TITLE
-  if (value.toLowerCase().includes(SITE_TITLE.toLowerCase())) return value
-  return `${value} | ${SITE_TITLE}`
+  const trimmed = value?.trim()
+  if (!trimmed) return `${SITE.name} | ${SITE.tagline}`
+  if (trimmed.toLowerCase().includes(SITE.name.toLowerCase())) return trimmed
+  return `${trimmed} | ${SITE.name}`
+}
+
+/** Search-result snippets are cut at roughly 160 characters; keep the cut on a word boundary. */
+const clampDescription = (value?: string | null): string | undefined => {
+  const text = value?.replace(/\s+/g, ' ').trim()
+  if (!text) return undefined
+  if (text.length <= 160) return text
+  const cut = text.slice(0, 157)
+  return `${cut.slice(0, cut.lastIndexOf(' ') > 100 ? cut.lastIndexOf(' ') : 157)}…`
 }
 
 export const generateMeta = async (args: {
+  /** Use the title verbatim instead of appending " | NABI Labs" (the home page). */
+  absoluteTitle?: boolean
   canonical?: string
   description?: string | null
   doc?: MetaDoc | null
   path?: string
   robots?: Metadata['robots']
   title?: string | null
+  /** Open Graph type: `article` for posts, news, notes and wiki pages. */
+  type?: 'article' | 'profile' | 'website'
 }): Promise<Metadata> => {
-  const { canonical, description, doc, path, robots, title } = args
+  const { absoluteTitle, canonical, description, doc, path, robots, title, type } = args
 
-  const resolvedPath = canonical || path || getPathFromDoc(doc)
-  const resolvedDescription = description || doc?.meta?.description || doc?.description || undefined
-  const resolvedTitle = normalizeTitle(title || doc?.meta?.title || doc?.title)
+  const resolvedPath = (canonical || path || getPathFromDoc(doc))?.trim()
+  const resolvedDescription =
+    clampDescription(description || doc?.meta?.description || doc?.description) || SITE.description
+  const rawTitle = title || doc?.meta?.title || doc?.title
+  const resolvedTitle = absoluteTitle && rawTitle ? rawTitle.trim() : normalizeTitle(rawTitle)
   const ogImage = getImageURL(doc?.meta?.image)
-
-  const openGraphURL = resolvedPath || '/'
 
   return {
     alternates: resolvedPath
@@ -77,7 +91,7 @@ export const generateMeta = async (args: {
       : undefined,
     description: resolvedDescription,
     openGraph: mergeOpenGraph({
-      description: resolvedDescription || '',
+      description: resolvedDescription,
       images: ogImage
         ? [
             {
@@ -86,9 +100,17 @@ export const generateMeta = async (args: {
           ]
         : undefined,
       title: resolvedTitle,
-      url: openGraphURL,
+      type: type || 'website',
+      url: resolvedPath || '/',
     }),
     robots,
-    title: resolvedTitle,
+    // Already suffixed with the site name: bypass the layout's "%s | NABI Labs" template.
+    title: { absolute: resolvedTitle },
+    twitter: {
+      card: 'summary_large_image',
+      description: resolvedDescription,
+      images: ogImage ? [ogImage] : undefined,
+      title: resolvedTitle,
+    },
   }
 }

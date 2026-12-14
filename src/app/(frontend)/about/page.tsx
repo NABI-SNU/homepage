@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { generateMeta } from '@/utilities/generateMeta'
 
 import Link from 'next/link'
 import Image from 'next/image'
@@ -166,8 +167,11 @@ export default async function AboutPage() {
   )
 }
 
-export const metadata: Metadata = {
-  title: 'About us',
-  description:
-    "Discover NABI's mission and how our multidisciplinary community advances brain research at Seoul National University.",
+export async function generateMetadata(): Promise<Metadata> {
+  return generateMeta({
+    path: '/about',
+    title: 'About NABI – NeuroAI Study Group at Seoul National University',
+    description:
+      'NABI is a computational neuroscience and NeuroAI study group at Seoul National University College of Medicine. Learn about our mission, members and research highlights.',
+  })
 }

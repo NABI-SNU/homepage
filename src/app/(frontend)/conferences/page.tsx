@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { generateMeta } from '@/utilities/generateMeta'
 
 import React from 'react'
 
@@ -15,7 +16,11 @@ export default async function ConferencesPage() {
   return <ConferencesArchive activeYear={activeYear} conferences={conferences} years={years} />
 }
 
-export const metadata: Metadata = {
-  title: 'Conferences',
-  description: 'Posters, presentations, and updates from NABI conferences.',
+export async function generateMetadata(): Promise<Metadata> {
+  return generateMeta({
+    path: '/conferences',
+    title: 'Conferences – Posters & Presentations',
+    description:
+      'Posters, presentations and conference updates from NABI members in computational neuroscience and NeuroAI.',
+  })
 }

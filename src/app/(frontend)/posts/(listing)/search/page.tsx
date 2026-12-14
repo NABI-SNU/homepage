@@ -55,6 +55,7 @@ export default async function PostsSearchPage({ searchParams: searchParamsPromis
 
 export async function generateMetadata(): Promise<Metadata> {
   return generateMeta({
+    description: 'Search NABI posts on computational neuroscience and NeuroAI.',
     path: '/posts/search',
     robots: {
       follow: true,

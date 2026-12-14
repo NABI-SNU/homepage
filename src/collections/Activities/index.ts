@@ -32,6 +32,7 @@ import {
   ensureSymposiumExistsBeforeDelete,
 } from './hooks/ensureSymposiumExists'
 import { revalidateActivities, revalidateActivitiesDelete } from './hooks/revalidateActivities'
+import { trimSlug } from '@/hooks/trimSlug'
 
 const activityRichTextEditor = lexicalEditor({
   features: ({ rootFeatures }) => {
@@ -223,6 +224,7 @@ export const Activities: CollectionConfig<'activities'> = {
     slugField(),
   ],
   hooks: {
+    beforeValidate: [trimSlug],
     afterChange: [revalidateActivities],
     afterDelete: [revalidateActivitiesDelete],
     beforeChange: [ensureSymposiumExistsBeforeChange],

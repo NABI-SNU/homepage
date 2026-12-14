@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { generateMeta } from '@/utilities/generateMeta'
 
 import { WikiGraph } from '@/components/wiki/WikiGraph'
 import { getCachedWikiGraph } from '@/utilities/wiki'
@@ -25,7 +26,11 @@ export default async function WikiGraphPage() {
   )
 }
 
-export const metadata: Metadata = {
-  title: 'Wiki Graph',
-  description: 'Interactive graph explorer for wiki pages and their connections.',
+export async function generateMetadata(): Promise<Metadata> {
+  return generateMeta({
+    path: '/wiki/graph',
+    title: 'Wiki Graph – NeuroAI Concept Map',
+    description:
+      'Interactive graph of the NABI wiki: computational neuroscience and NeuroAI concepts and the links between them.',
+  })
 }

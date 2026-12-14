@@ -24,6 +24,8 @@ import { slugField } from 'payload'
 import { assignWikiOwner } from './hooks/assignOwner'
 import { revalidateWiki, revalidateWikiDelete } from './hooks/revalidateWiki'
 import { resolveOutgoingWikiLinks } from './hooks/resolveLinks'
+import { trimSlug } from '@/hooks/trimSlug'
+import { indexNowAfterChange } from '@/hooks/indexNow'
 
 export const Wiki: CollectionConfig = {
   slug: 'wiki',
@@ -134,7 +136,8 @@ export const Wiki: CollectionConfig = {
     slugField(),
   ],
   hooks: {
-    afterChange: [revalidateWiki],
+    beforeValidate: [trimSlug],
+    afterChange: [revalidateWiki, indexNowAfterChange('/wiki')],
     afterDelete: [revalidateWikiDelete],
     beforeChange: [assignWikiOwner, resolveOutgoingWikiLinks],
   },

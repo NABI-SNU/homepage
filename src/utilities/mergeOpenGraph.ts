@@ -1,17 +1,18 @@
 import type { Metadata } from 'next'
 import { getServerSideURL } from './getURL'
+import { SITE } from './siteConfig'
 
 const defaultOpenGraph: Metadata['openGraph'] = {
   type: 'website',
-  description:
-    'Official website of NABI Labs at Seoul National University exploring neuroscience and AI.',
+  description: SITE.description,
   images: [
     {
-      url: `${getServerSideURL()}/preview.webp`,
+      url: `${getServerSideURL()}${SITE.ogImagePath}`,
     },
   ],
-  siteName: 'NABI Labs',
-  title: 'NABI Labs',
+  locale: SITE.locale,
+  siteName: SITE.name,
+  title: `${SITE.name} | ${SITE.tagline}`,
 }
 
 export const mergeOpenGraph = (og?: Metadata['openGraph']): Metadata['openGraph'] => {

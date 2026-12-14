@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { generateMeta } from '@/utilities/generateMeta'
 
 import { notFound } from 'next/navigation'
 import React from 'react'
@@ -38,8 +39,9 @@ export default async function ConferencesYearPage({ params: paramsPromise }: Arg
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { year } = await paramsPromise
 
-  return {
-    title: `Conferences ${year}`,
-    description: `Posters, presentations, and updates from NABI conferences in ${year}.`,
-  }
+  return generateMeta({
+    path: `/conferences/year/${year}`,
+    title: `Conferences ${year} – Posters & Presentations`,
+    description: `Posters, presentations and conference updates from NABI members in ${year}, in computational neuroscience and NeuroAI.`,
+  })
 }

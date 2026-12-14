@@ -18,6 +18,8 @@ import {
 } from '@/utilities/getResearchBySlug'
 import { formatDateTime } from '@/utilities/formatDateTime'
 import { fetchNotebookContent, getUploadDoc, getUploadID } from '@/utilities/notebooks'
+import { JsonLd } from '@/components/JsonLd'
+import { articleNode, breadcrumbNode, graph } from '@/utilities/structuredData'
 
 export const revalidate = 3600
 
@@ -62,6 +64,23 @@ export default async function ResearchDetailPage({ params }: Args) {
 
   return (
     <article className="page-shell pb-20 pt-6 md:pt-10">
+      <JsonLd
+        data={graph(
+          articleNode({
+            type: 'ScholarlyArticle',
+            title: entry.title,
+            description: entry.description,
+            datePublished: entry.date || entry.createdAt,
+            dateModified: entry.updatedAt,
+            image: entry.image,
+            path: `/labs/${slug}`,
+          }),
+          breadcrumbNode([
+            { name: 'Research', path: '/labs' },
+            { name: entry.title, path: `/labs/${slug}` },
+          ]),
+        )}
+      />
       {draft && <LivePreviewListener />}
       <MathJaxTypeset selector=".labs-notebook-markdown" />
 
@@ -105,6 +124,7 @@ export default async function ResearchDetailPage({ params }: Args) {
         {entry.image && typeof entry.image === 'object' ? (
           <div className="relative z-10 mx-auto mt-10 max-w-3xl overflow-hidden rounded-[1.5rem] border border-border/70 bg-card/60 shadow-lg">
             <Media
+              alt={entry.title}
               imgClassName="h-full w-full object-cover"
               pictureClassName="block aspect-[16/9] h-full w-full"
               resource={entry.image}
@@ -173,6 +193,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
         }
       : null,
     path: `/labs/${slug}`,
+    type: 'article',
     title: entry?.title || 'Research',
   })
 }

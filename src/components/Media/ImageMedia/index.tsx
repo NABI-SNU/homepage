@@ -59,7 +59,8 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
 
     width = fullWidth!
     height = fullHeight!
-    alt = altFromResource || ''
+    // Editor-supplied alt text wins; the caller's alt (usually the page title) is the fallback.
+    alt = altFromResource || altFromProps || ''
 
     const cacheTag = resource.updatedAt
 

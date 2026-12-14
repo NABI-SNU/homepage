@@ -14,6 +14,8 @@ import {
 } from '@/utilities/activityCache'
 import { formatDateTime } from '@/utilities/formatDateTime'
 import { generateMeta } from '@/utilities/generateMeta'
+import { JsonLd } from '@/components/JsonLd'
+import { breadcrumbNode, graph } from '@/utilities/structuredData'
 
 export const revalidate = 3600
 
@@ -48,6 +50,14 @@ export default async function ConferenceDetailPage({ params: paramsPromise }: Ar
 
   return (
     <article className="pb-20 pt-6 md:pt-10">
+      <JsonLd
+        data={graph(
+          breadcrumbNode([
+            { name: 'Conferences', path: '/conferences' },
+            { name: entry.title, path: url },
+          ]),
+        )}
+      />
       <MathJaxTypeset />
 
       <PayloadRedirects disableNotFound url={url} />
@@ -87,6 +97,7 @@ export default async function ConferenceDetailPage({ params: paramsPromise }: Ar
           {heroImage && (
             <div className="mx-auto mt-10 max-w-xl overflow-hidden rounded-2xl border border-border shadow-xl shadow-black/10">
               <Media
+                alt={entry.title}
                 resource={heroImage}
                 pictureClassName="block w-full"
                 imgClassName="h-auto w-full bg-muted object-cover"

@@ -14,6 +14,8 @@ import { extractLegacyImageFromLexical } from '@/utilities/legacyImage'
 import { generateMeta } from '@/utilities/generateMeta'
 import { getCachedNewsSlugs, getCachedPublishedNewsBySlug } from '@/utilities/getNews'
 import { SocialShare } from '@/components/SocialShare'
+import { JsonLd } from '@/components/JsonLd'
+import { articleNode, breadcrumbNode, graph } from '@/utilities/structuredData'
 
 export const revalidate = 3600
 
@@ -43,6 +45,22 @@ export default async function NewsDetailPage({ params: paramsPromise }: Args) {
 
   return (
     <article className="pb-20 pt-6 md:pt-10">
+      <JsonLd
+        data={graph(
+          articleNode({
+            title: entry.title,
+            description: entry.description,
+            datePublished: entry.date || entry.createdAt,
+            dateModified: entry.updatedAt,
+            image: entry.image,
+            path: url,
+          }),
+          breadcrumbNode([
+            { name: 'News', path: '/news' },
+            { name: entry.title, path: url },
+          ]),
+        )}
+      />
       <PayloadRedirects disableNotFound url={url} />
 
       {draft && <LivePreviewListener />}
@@ -76,6 +94,7 @@ export default async function NewsDetailPage({ params: paramsPromise }: Args) {
           {entry.image && typeof entry.image === 'object' && (
             <div className="mx-auto mt-10 max-w-4xl overflow-hidden rounded-2xl border border-border shadow-xl shadow-black/10">
               <Media
+                alt={entry.title}
                 resource={entry.image}
                 pictureClassName="block w-full"
                 imgClassName="h-auto w-full bg-muted object-cover"
@@ -185,6 +204,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
         }
       : null,
     path: `/news/${decodedSlug}`,
+    type: 'article',
     title: entry?.title || 'News',
   })
 }

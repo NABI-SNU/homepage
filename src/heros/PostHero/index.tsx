@@ -130,6 +130,7 @@ export const PostHero: React.FC<{
         {heroImage && typeof heroImage !== 'string' && (
           <div className="mx-auto mt-10 max-w-4xl overflow-hidden rounded-2xl border border-border shadow-xl shadow-black/10">
             <Media
+              alt={title}
               resource={heroImage}
               pictureClassName="block w-full"
               imgClassName="h-auto w-full bg-muted object-cover"

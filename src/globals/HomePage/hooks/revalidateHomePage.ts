@@ -10,6 +10,7 @@ export const revalidateHomePage: GlobalAfterChangeHook = ({ doc, req: { payload,
       revalidateTag('global_homePage', { expire: 0 }),
     )
     safeRevalidate(payload, 'home page', () => revalidatePath('/'))
+    safeRevalidate(payload, 'join page', () => revalidatePath('/join'))
   }
 
   return doc
