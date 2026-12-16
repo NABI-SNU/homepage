@@ -170,7 +170,7 @@ export default async function AboutPage() {
 export async function generateMetadata(): Promise<Metadata> {
   return generateMeta({
     path: '/about',
-    title: 'About NABI – NeuroAI Study Group at Seoul National University',
+    title: 'About NABI – NeuroAI Study Group at SNU',
     description:
       'NABI is a computational neuroscience and NeuroAI study group at Seoul National University College of Medicine. Learn about our mission, members and research highlights.',
   })

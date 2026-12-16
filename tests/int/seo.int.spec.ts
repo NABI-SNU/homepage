@@ -6,6 +6,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { trimSlug } from '@/hooks/trimSlug'
 import { generateMeta } from '@/utilities/generateMeta'
 import { getIndexNowKey, isIndexNowEnabled, pingIndexNow } from '@/utilities/indexNow'
+import { isThinListing, isThinProfile } from '@/utilities/thinPages'
 import { absoluteURL, getSiteURL } from '@/utilities/siteConfig'
 import {
   articleNode,
@@ -42,6 +43,12 @@ describe('generateMeta', () => {
     expect(meta.title).toEqual({ absolute: 'About NABI | NABI Labs' })
     expect(meta.alternates?.canonical).toBe('/about')
     expect(meta.openGraph).toMatchObject({ title: 'About NABI | NABI Labs', url: '/about' })
+  })
+
+  it('drops the site suffix when it would push the title past 60 characters', async () => {
+    const long = 'Session 1: Linear Models, Dimension Reduction, and Deep Learning'
+    const meta = await generateMeta({ path: '/seminars/x', title: long })
+    expect(meta.title).toEqual({ absolute: long })
   })
 
   it('keeps absolute titles and clamps long descriptions on a word boundary', async () => {
@@ -166,5 +173,19 @@ describe('IndexNow', () => {
       keyLocation: 'https://nabilab.org/indexnow-key.txt',
       urlList: ['https://nabilab.org/posts/a', 'https://nabilab.org/news/b'],
     })
+  })
+})
+
+describe('thin page rules', () => {
+  it('treats single-post listings as thin', () => {
+    expect(isThinListing(0)).toBe(true)
+    expect(isThinListing(1)).toBe(true)
+    expect(isThinListing(2)).toBe(false)
+  })
+
+  it('treats profiles with neither a bio nor posts as thin', () => {
+    expect(isThinProfile({ bio: '  ', postCount: 0 })).toBe(true)
+    expect(isThinProfile({ bio: null, postCount: 1 })).toBe(false)
+    expect(isThinProfile({ bio: 'Studies sleep.', postCount: 0 })).toBe(false)
   })
 })

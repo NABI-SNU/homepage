@@ -33,7 +33,7 @@ export default async function ReferencesPage() {
 export async function generateMetadata(): Promise<Metadata> {
   return generateMeta({
     path: '/references',
-    title: 'NeuroAI Paper Archive – Computational Neuroscience Bibliography',
+    title: 'Computational Neuroscience Paper Archive',
     description:
       'Bibliography of computational neuroscience and NeuroAI papers discussed by NABI, each linked to the post, news issue or research note that covers it.',
   })

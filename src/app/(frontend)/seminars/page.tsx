@@ -17,7 +17,7 @@ export default async function SeminarsPage() {
 export async function generateMetadata(): Promise<Metadata> {
   return generateMeta({
     path: '/seminars',
-    title: 'Foundations Seminar – Computational Neuroscience & NeuroAI',
+    title: 'Computational Neuroscience Foundations Seminar',
     description:
       'The NABI Foundations Seminar on computational neuroscience and NeuroAI: session recordings and the matching chapters of the NABI book.',
   })

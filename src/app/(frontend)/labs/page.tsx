@@ -99,7 +99,7 @@ export default async function ResearchListPage() {
 export async function generateMetadata(): Promise<Metadata> {
   return generateMeta({
     path: '/labs',
-    title: 'Research Notebooks – Computational Neuroscience & NeuroAI',
+    title: 'NeuroAI Research Notebooks',
     description:
       'Research notebooks and notes from NABI members: computational neuroscience and NeuroAI analyses with code, figures and discussion.',
   })
