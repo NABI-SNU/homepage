@@ -6,6 +6,7 @@ import { generateMeta } from '@/utilities/generateMeta'
 import { getCachedTopicPageData, getCachedTopicsList } from '@/utilities/getTopics'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbNode, collectionPageNode, graph } from '@/utilities/structuredData'
+import { isThinListing, THIN_PAGE_ROBOTS } from '@/utilities/thinPages'
 
 export const revalidate = 3600
 
@@ -55,10 +56,11 @@ export default async function TopicPage({ params }: Args) {
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { slug } = await params
-  const { topic: tag } = await getCachedTopicPageData(slug)()
+  const { posts, topic: tag } = await getCachedTopicPageData(slug)()
   const title = tag?.title || slug
 
   return generateMeta({
+    robots: isThinListing(posts.length) ? THIN_PAGE_ROBOTS : undefined,
     description: `NABI posts on ${title}: computational neuroscience and NeuroAI deep dives, paper discussions and meeting summaries.`,
     path: `/topics/${slug}`,
     title: `${title} – Research Topic`,

@@ -19,6 +19,7 @@ import { parseResearchTags, toTagSlug } from '@/utilities/researchTags'
 import { JsonLd } from '@/components/JsonLd'
 import { absoluteURL } from '@/utilities/siteConfig'
 import { breadcrumbNode, graph, personNode } from '@/utilities/structuredData'
+import { isThinProfile, THIN_PAGE_ROBOTS } from '@/utilities/thinPages'
 
 export const revalidate = 3600
 
@@ -216,6 +217,8 @@ export default async function PersonPage({ params }: Args) {
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { slug } = await params
   const person = await getCachedPublicPersonBySlug(slug)()
+  const authoredPosts = person ? await getCachedAuthoredPostsByPersonID(person.id)() : []
+  const thin = person ? isThinProfile({ bio: person.bio, postCount: authoredPosts.length }) : false
 
   const topics = parseResearchTags(person?.research)
   const fallbackDescription = person
@@ -232,6 +235,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
         }
       : null,
     path: `/people/${slug}`,
+    robots: thin ? THIN_PAGE_ROBOTS : undefined,
     title: person ? `${person.name} – NABI Member` : 'Person',
     type: 'profile',
   })

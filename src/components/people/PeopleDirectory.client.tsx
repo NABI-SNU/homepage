@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useDeferredValue, useEffect, useMemo, useState, useTransition } from 'react'
+import { Suspense, useDeferredValue, useEffect, useMemo, useState, useTransition } from 'react'
 
 import { PersonAvatar } from '@/components/people/PersonAvatar'
 import { PersonRoleBadge } from '@/components/people/PersonRoleBadge'
@@ -41,40 +41,41 @@ export type PeopleDirectoryPerson = Pick<
   | 'years'
 >
 
-export function PeopleDirectory({ people }: { people: PeopleDirectoryPerson[] }) {
+type URLSyncProps = {
+  activeYear: number
+  fallbackYear: number
+  searchQuery: string
+  setActiveYear: (year: number) => void
+  setSearchQuery: (query: string) => void
+  startTransition: (callback: () => void) => void
+  years: number[]
+}
+
+/**
+ * Keeps the year/search filters and the URL in sync. It lives in its own <Suspense> because
+ * `useSearchParams` opts everything under the nearest boundary out of server rendering: kept
+ * here, the directory itself is still server-rendered (and crawlable) with the default year.
+ */
+function PeopleDirectoryURLSync({
+  activeYear,
+  fallbackYear,
+  searchQuery,
+  setActiveYear,
+  setSearchQuery,
+  startTransition,
+  years,
+}: URLSyncProps) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const searchParamsString = searchParams.toString()
-  const [isRouting, startTransition] = useTransition()
-
-  const years = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          people
-            .flatMap((person) => person.years || [])
-            .filter((year): year is number => typeof year === 'number' && Number.isFinite(year)),
-        ),
-      ).sort((a, b) => b - a),
-    [people],
-  )
-  const fallbackYear = years[0] || DEFAULT_YEAR
-
-  const [activeYear, setActiveYear] = useState(() =>
-    parseYearParam(searchParams.get('year'), years, fallbackYear),
-  )
-  const [searchQuery, setSearchQuery] = useState(() => parseQueryParam(searchParams.get('q')))
 
   useEffect(() => {
     const urlParams = new URLSearchParams(searchParamsString)
-    const urlYear = parseYearParam(urlParams.get('year'), years, fallbackYear)
-    const urlQuery = parseQueryParam(urlParams.get('q'))
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- mirror the URL filters on back/forward
-    setActiveYear((prev) => (prev === urlYear ? prev : urlYear))
-    setSearchQuery((prev) => (prev === urlQuery ? prev : urlQuery))
-  }, [fallbackYear, searchParamsString, years])
+    // Mirror the URL filters on first load and on back/forward.
+    setActiveYear(parseYearParam(urlParams.get('year'), years, fallbackYear))
+    setSearchQuery(parseQueryParam(urlParams.get('q')))
+  }, [fallbackYear, searchParamsString, setActiveYear, setSearchQuery, years])
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -107,7 +108,38 @@ export function PeopleDirectory({ people }: { people: PeopleDirectoryPerson[] })
     return () => {
       window.clearTimeout(timeout)
     }
-  }, [activeYear, fallbackYear, pathname, router, searchParamsString, searchQuery, years])
+  }, [
+    activeYear,
+    fallbackYear,
+    pathname,
+    router,
+    searchParamsString,
+    searchQuery,
+    startTransition,
+    years,
+  ])
+
+  return null
+}
+
+export function PeopleDirectory({ people }: { people: PeopleDirectoryPerson[] }) {
+  const [isRouting, startTransition] = useTransition()
+
+  const years = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          people
+            .flatMap((person) => person.years || [])
+            .filter((year): year is number => typeof year === 'number' && Number.isFinite(year)),
+        ),
+      ).sort((a, b) => b - a),
+    [people],
+  )
+  const fallbackYear = years[0] || DEFAULT_YEAR
+
+  const [activeYear, setActiveYear] = useState(fallbackYear)
+  const [searchQuery, setSearchQuery] = useState('')
 
   const deferredSearchQuery = useDeferredValue(searchQuery)
   const normalizedSearchQuery = deferredSearchQuery.toLowerCase().trim()
@@ -139,6 +171,17 @@ export function PeopleDirectory({ people }: { people: PeopleDirectoryPerson[] })
 
   return (
     <>
+      <Suspense fallback={null}>
+        <PeopleDirectoryURLSync
+          activeYear={activeYear}
+          fallbackYear={fallbackYear}
+          searchQuery={searchQuery}
+          setActiveYear={setActiveYear}
+          setSearchQuery={setSearchQuery}
+          startTransition={startTransition}
+          years={years}
+        />
+      </Suspense>
       <section className="container mt-10">
         <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
           <div className="relative w-full sm:w-[260px]">

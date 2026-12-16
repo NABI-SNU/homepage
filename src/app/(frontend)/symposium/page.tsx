@@ -35,7 +35,7 @@ export default async function SymposiumPage() {
 export async function generateMetadata(): Promise<Metadata> {
   return generateMeta({
     path: '/symposium',
-    title: 'Symposium – Computational Neuroscience & NeuroAI at SNU',
+    title: 'NeuroAI Symposium at SNU',
     description:
       'The NABI symposium at Seoul National University: posters, talks and highlights in computational neuroscience and NeuroAI.',
   })

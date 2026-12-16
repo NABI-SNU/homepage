@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 
 import { getActivityPath } from '@/utilities/activityURL'
 import { POSTS_PER_PAGE } from '@/utilities/getPosts'
+import { isThinListing, isThinProfile } from './thinPages'
 import { absoluteURL } from '@/utilities/siteConfig'
 
 export type SitemapEntry = {
@@ -44,6 +45,7 @@ const published = { _status: { equals: 'published' } } as const
 
 type PublishedDoc = Dated & {
   activityType?: string | null
+  authors?: unknown
   categories?: unknown
   slug?: string | null
   tags?: unknown
@@ -90,7 +92,7 @@ export const getSiteSitemapEntries = async (): Promise<SitemapEntry[]> => {
 
   const [posts, news, research, wiki, activities, announcements, people, tags, categories] =
     await Promise.all([
-      findPublished('posts', { tags: true, categories: true }),
+      findPublished('posts', { authors: true, categories: true, tags: true }),
       findPublished('news'),
       findPublished('research'),
       findPublished('wiki'),
@@ -103,7 +105,7 @@ export const getSiteSitemapEntries = async (): Promise<SitemapEntry[]> => {
           limit: 2000,
           overrideAccess: false,
           pagination: false,
-          select: { slug: true, updatedAt: true },
+          select: { bio: true, slug: true, updatedAt: true },
           where: { isVisible: { equals: true } },
         })
         .then((result) => result.docs),
@@ -140,13 +142,17 @@ export const getSiteSitemapEntries = async (): Promise<SitemapEntry[]> => {
   const conferences = byType('conference')
   const seminars = byType('seminar')
 
-  // Topic and category pages exist for every tag/category, but only ones with published posts
-  // are worth indexing; each is dated by its newest post.
+  // Topic and category pages exist for every tag/category, but only ones listing at least two
+  // published posts are worth indexing (see thinPages.ts); each is dated by its newest post.
+  // Member pages need a bio or a post for the same reason.
   const postsByTag = new Map<number, Dated[]>()
   const postsByCategory = new Map<number, Dated[]>()
+  const postsByAuthor = new Map<number, number>()
   for (const post of posts) {
     for (const id of relationIDs(post.tags))
       postsByTag.set(id, [...(postsByTag.get(id) || []), post])
+    for (const id of relationIDs(post.authors))
+      postsByAuthor.set(id, (postsByAuthor.get(id) || 0) + 1)
     for (const id of relationIDs(post.categories))
       postsByCategory.set(id, [...(postsByCategory.get(id) || []), post])
   }
@@ -181,7 +187,12 @@ export const getSiteSitemapEntries = async (): Promise<SitemapEntry[]> => {
 
   return [
     ...listingPages,
-    ...withSlug(people).map((person) => entry(`/people/${person.slug!.trim()}`, person.updatedAt)),
+    ...withSlug(people)
+      .filter(
+        (person) =>
+          !isThinProfile({ bio: person.bio, postCount: postsByAuthor.get(person.id) || 0 }),
+      )
+      .map((person) => entry(`/people/${person.slug!.trim()}`, person.updatedAt)),
     ...withSlug(news).map((item) => entry(`/news/${item.slug!.trim()}`, item.updatedAt)),
     ...withSlug(research).map((item) => entry(`/labs/${item.slug!.trim()}`, item.updatedAt)),
     ...withSlug(wiki).map((item) => entry(`/wiki/${item.slug!.trim()}`, item.updatedAt)),
@@ -197,10 +208,10 @@ export const getSiteSitemapEntries = async (): Promise<SitemapEntry[]> => {
       entry(`/announcements/${item.slug!.trim()}`, item.updatedAt),
     ),
     ...withSlug(tags)
-      .filter((tag) => postsByTag.has(tag.id))
+      .filter((tag) => !isThinListing(postsByTag.get(tag.id)?.length || 0))
       .map((tag) => entry(`/topics/${tag.slug!.trim()}`, latest(postsByTag.get(tag.id) || []))),
     ...withSlug(categories)
-      .filter((category) => postsByCategory.has(category.id))
+      .filter((category) => !isThinListing(postsByCategory.get(category.id)?.length || 0))
       .map((category) =>
         entry(`/category/${category.slug!.trim()}`, latest(postsByCategory.get(category.id) || [])),
       ),

@@ -46,11 +46,17 @@ const getPathFromDoc = (doc?: MetaDoc | null): string | undefined => {
   return undefined
 }
 
+/** Search results show roughly the first 60 characters of a title. */
+const MAX_TITLE_LENGTH = 60
+
 const normalizeTitle = (value?: string | null) => {
-  const trimmed = value?.trim()
+  const trimmed = value?.replace(/\s+/g, ' ').trim()
   if (!trimmed) return `${SITE.name} | ${SITE.tagline}`
   if (trimmed.toLowerCase().includes(SITE.name.toLowerCase())) return trimmed
-  return `${trimmed} | ${SITE.name}`
+  const suffixed = `${trimmed} | ${SITE.name}`
+  // A long title would push the site name past the cut anyway, along with its own last words;
+  // the site name already shows next to the result, so drop it rather than the content.
+  return suffixed.length > MAX_TITLE_LENGTH ? trimmed : suffixed
 }
 
 /** Search-result snippets are cut at roughly 160 characters; keep the cut on a word boundary. */

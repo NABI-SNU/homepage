@@ -12,6 +12,7 @@ import { generateMeta } from '@/utilities/generateMeta'
 import { notFound } from 'next/navigation'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbNode, collectionPageNode, graph } from '@/utilities/structuredData'
+import { isThinListing, THIN_PAGE_ROBOTS } from '@/utilities/thinPages'
 
 export const revalidate = 3600
 
@@ -87,12 +88,16 @@ export default async function CategoryPage({ params }: Args) {
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { slug } = await params
-  const category = await getCachedCategoryBySlug(slug)()
+  const [category, firstPage] = await Promise.all([
+    getCachedCategoryBySlug(slug)(),
+    getCachedCategoryPostsPage({ limit: POSTS_PER_PAGE, page: 1, slug })(),
+  ])
   const title = category?.title || slug
 
   return generateMeta({
+    robots: isThinListing(firstPage?.posts.totalDocs || 0) ? THIN_PAGE_ROBOTS : undefined,
     description: `NABI posts filed under ${title}: computational neuroscience and NeuroAI deep dives, paper discussions and meeting summaries.`,
     path: `/category/${slug}`,
-    title: `${title} – Computational Neuroscience & NeuroAI Posts`,
+    title: `${title} – NeuroAI Posts`,
   })
 }
